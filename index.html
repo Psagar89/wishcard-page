@@ -75,7 +75,7 @@
   .linkbox{display:none;margin-top:18px;background:rgba(34,197,94,.13);border:1.5px dashed #4ade80;border-radius:16px;padding:16px}
   .linkbox.show{display:block}
   .linkurl{background:rgba(0,0,0,.45);border-radius:10px;padding:11px;font-size:12.5px;word-break:break-all;color:#bbf7d0;margin:10px 0;line-height:1.5}
-  .shortlink{display:block;width:100%;margin:12px 0 4px;background:rgba(0,0,0,.45);border:1.5px solid rgba(74,222,128,.6);border-radius:12px;padding:12px;color:#bbf7d0;font-size:14px;font-weight:700;word-break:break-all;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .shortlink{display:block;width:100%;margin:12px 0 4px;background:rgba(0,0,0,.45);border:1.5px solid rgba(74,222,128,.6);border-radius:12px;padding:12px;color:#bbf7d0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
   .sharebtn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:12px 8px;font-weight:800;font-size:14px;color:#fff;text-decoration:none}
   .sharebtn:active{transform:scale(.97)}
@@ -450,10 +450,13 @@ function setShareLinks(u){
   $("xShare").href="https://twitter.com/intent/tweet?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(text);
 }
 function shortenUrl(longUrl){
+  function alias(){ return "wishcard"+Math.random().toString(36).slice(2,7); }
   var tries=[
-    function(){ return fetch("https://tinyurl.com/api-create.php?url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); },
-    function(){ return fetch("https://is.gd/create.php?format=simple&url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); },
-    function(){ return fetch("https://cleanuri.com/api/v1/shorten",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:longUrl})}).then(function(r){return r.json();}).then(function(j){return j.result;}); }
+    function(){ return fetch("https://is.gd/create.php?format=simple&url="+encodeURIComponent(longUrl)+"&shorturl="+alias()).then(function(r){return r.text();}); },
+    function(){ return fetch("https://cleanuri.com/api/v1/shorten",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:longUrl})}).then(function(r){return r.json();}).then(function(j){return j.result;}); },
+    function(){ return fetch("https://clck.ru/--?url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); },
+    function(){ return fetch("https://api.shrtco.de/v2/shorten?url="+encodeURIComponent(longUrl)).then(function(r){return r.json();}).then(function(j){return j.result && j.result.full_short_link;}); },
+    function(){ return fetch("https://tinyurl.com/api-create.php?url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); }
   ];
   function attempt(i){
     if(i>=tries.length) return Promise.resolve(null);
@@ -468,7 +471,9 @@ $("generate").addEventListener("click",function(){
   var to=$("toName").value.trim()||"Friend", from=$("fromName").value.trim()||"Your Friend";
   var msg=$("msg").value.trim()||PRESETS.classic;
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?to=" + encodeURIComponent(to) + "&from=" + encodeURIComponent(from) + "&msg=" + encodeURIComponent(msg) + "&t=" + state.theme;
+  var mVal=msg;
+  ["classic","funny","family","short"].forEach(function(k,i){ if(PRESETS[k]===msg) mVal="p"+i; });
+  var url = base + "?n=" + encodeURIComponent(to) + "&s=" + encodeURIComponent(from) + "&m=" + encodeURIComponent(mVal) + "&t=" + state.theme;
   state.link=url; state.gen=(state.gen||0)+1; var myGen=state.gen;
   $("linkurl").textContent="⏳ Creating short link…";
   $("linkHint").textContent="Ek second rukiye — chhota link ban raha hai…";
@@ -517,7 +522,11 @@ function confetti(){
 
 /* ---------- receiver: cinematic open (bang-motion kinetic type + camera push) ---------- */
 var params = new URLSearchParams(location.search);
-var isReceiver = params.has("to") || params.has("from");
+var isReceiver = params.has("to") || params.has("from") || params.has("n") || params.has("s");
+var rTo = params.get("n") || params.get("to");
+var rFrom = params.get("s") || params.get("from");
+var rMsg = params.get("m") || params.get("msg");
+if(rMsg && /^p[0-3]$/.test(rMsg)){ rMsg = PRESETS[["classic","funny","family","short"][+rMsg.slice(1)]]; }
 var openTl=null, opened=false;
 function buildOpenTl(){
   if(openTl || !HAS_GSAP) return;
@@ -543,12 +552,12 @@ if(isReceiver){
   $("viewer").style.display="block";
   var vt=themeByKey(params.get("t")||"goldscript");
   applyThemeToPoster(vt, $("vCard"), $("vImg"));
-  $("vTo").textContent="Dear "+(params.get("to")||"Friend")+",";
-  $("vFrom").textContent=params.get("from")||"Your Friend";
-  $("vMsg").textContent=params.get("msg")||PRESETS.classic;
-  $("tapTitle").textContent=(params.get("to")?"🎁 "+params.get("to")+", you got a gift! 🎁":"You got a Christmas gift!");
+  $("vTo").textContent="Dear "+(rTo||"Friend")+",";
+  $("vFrom").textContent=params.get("from")||rFrom||"Your Friend";
+  $("vMsg").textContent=rMsg||PRESETS.classic;
+  $("tapTitle").textContent=(rTo?"🎁 "+rTo+", you got a gift! 🎁":"You got a Christmas gift!");
   $("createOwn").href=location.href.split("?")[0];
-  document.title="🎄 Merry Christmas, "+(params.get("to")||"Friend")+"!";
+  document.title="🎄 Merry Christmas, "+(rTo||"Friend")+"!";
   splitChars($("vMc"));
   addParallax($("vCard"), $("vCam"));
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(buildOpenTl); }
