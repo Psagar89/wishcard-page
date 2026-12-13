@@ -6,8 +6,14 @@
 <title>WishCard.page — Premium Christmas Card Maker</title>
 <meta name="description" content="Free premium Christmas greeting card maker. Pick a poster design, add names & message, get a magic link to share on WhatsApp.">
 <meta property="og:title" content="🎄 You got a Christmas WishCard!">
-<meta property="og:description" content="Someone made a Christmas card for you. Tap to open!">
+<meta property="og:description" content="Someone made a Christmas card for you. Tap the gift 🎁 to open your surprise.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://Psagar89.github.io/wishcard-page/">
+<meta property="og:site_name" content="WishCard.page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎄 You got a Christmas WishCard!">
+<meta name="twitter:description" content="Someone made a Christmas card for you. Tap the gift 🎁 to open your surprise.">
+<!-- og:image tum apni image ka link yahan daal sakte ho, jab bataoge tab add kar dunga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
@@ -423,7 +429,8 @@ $("generate").addEventListener("click",function(){
   var url = base + "?to=" + encodeURIComponent(to) + "&from=" + encodeURIComponent(from) + "&msg=" + encodeURIComponent(msg) + "&t=" + state.theme;
   state.link=url;
   $("linkurl").textContent=url;
-  $("waShare").href="https://wa.me/?text="+encodeURIComponent("🎄 I made a Christmas card for you! Tap to open your gift 🎁\n"+url);
+  var shareMsg = "🎄 Christmas Wishes!\n🎁 Tap the gift to open your card.\n\n" + url;
+$("waShare").href="https://wa.me/?text="+encodeURIComponent(shareMsg);
   $("linkbox").classList.add("show");
   $("copiedMsg").textContent="";
   $("linkbox").scrollIntoView({behavior:"smooth",block:"center"});
