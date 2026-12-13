@@ -112,6 +112,10 @@
   @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
 
   .giftlink{display:block;margin-top:14px;text-align:center;color:#ffd166;font-weight:700;font-size:14.5px;text-decoration:none}
+  .giftrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+  .giftcat{border:1.5px solid rgba(255,209,102,.55);color:#ffd166;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;background:rgba(255,209,102,.08)}
+  .giftcat:active{transform:scale(.96)}
+  .affdisc{text-align:center;font-size:10.5px;color:rgba(255,255,255,.55);margin-top:7px}
   .adslot{margin-top:16px;border:1.5px dashed rgba(255,255,255,.3);border-radius:14px;padding:13px;text-align:center;color:#93c5fd;font-size:12.5px;line-height:1.55}
 
   /* ================= RECEIVER ================= */
@@ -211,7 +215,13 @@
         </div>
         <div class="site">WishCard.page</div>
       </div>
-      <a class="giftlink" id="giftLink" href="https://www.amazon.in/s?k=christmas+gifts" target="_blank" rel="noopener sponsored">🎁 Send a Christmas gift →</a>
+      <div class="giftrow">
+        <a class="giftcat" data-q="christmas cake" href="#" target="_blank" rel="noopener sponsored">🎂 Christmas Cake</a>
+        <a class="giftcat" data-q="christmas chocolates" href="#" target="_blank" rel="noopener sponsored">🍫 Chocolates</a>
+        <a class="giftcat" data-q="christmas greeting cards" href="#" target="_blank" rel="noopener sponsored">💌 Greeting Cards</a>
+        <a class="giftcat" data-q="christmas gift hamper" href="#" target="_blank" rel="noopener sponsored">🎁 Gift Hampers</a>
+      </div>
+      <div class="affdisc">Affiliate links — price same for you, we may earn a small commission. 🎄</div>
     </section>
   </main>
 
@@ -236,7 +246,13 @@
         <div class="tapopen2">Someone made this card just for you.<br>Tap the gift to open 🎅</div>
       </div>
     </div>
-    <a class="giftlink" id="vGiftLink" href="https://www.amazon.in/s?k=christmas+gifts" target="_blank" rel="noopener sponsored">🎁 Send a Christmas gift →</a>
+    <div class="giftrow">
+      <a class="giftcat" data-q="christmas cake" href="#" target="_blank" rel="noopener sponsored">🎂 Christmas Cake</a>
+      <a class="giftcat" data-q="christmas chocolates" href="#" target="_blank" rel="noopener sponsored">🍫 Chocolates</a>
+      <a class="giftcat" data-q="christmas greeting cards" href="#" target="_blank" rel="noopener sponsored">💌 Greeting Cards</a>
+      <a class="giftcat" data-q="christmas gift hamper" href="#" target="_blank" rel="noopener sponsored">🎁 Gift Hampers</a>
+    </div>
+    <div class="affdisc">Affiliate links — price same for you, we may earn a small commission. 🎄</div>
     <button class="btn btn-replay" id="replayBtn" style="display:none">↻ Replay the magic</button>
     <a class="btn btn-main" id="createOwn" href="?">✨ Create your own WishCard</a>
     <div class="adslot">📢 <b>Ad slot</b> — ad code goes here (this page gets the most views!)</div>
@@ -301,10 +317,11 @@ function themeByKey(k){
 /* affiliate + hire-me (India/USA auto-detect: US visitors get amazon.com link) */
 var isUS = false;
 try{ var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||""); var lg=(navigator.language||"").toLowerCase(); isUS = /America\//i.test(tz) || lg.indexOf("-us")>-1 || lg==="en-us"; }catch(e){}
-var giftURL = isUS
-  ? "https://www.amazon.com/s?k=christmas+gifts&tag=" + AFFILIATE_TAG_US
-  : "https://www.amazon.in/s?k=christmas+gifts&tag=" + AFFILIATE_TAG_IN;
-$("giftLink").href = giftURL; $("vGiftLink").href = giftURL;
+document.querySelectorAll(".giftcat").forEach(function(a){
+  var host = isUS ? "www.amazon.com" : "www.amazon.in";
+  var tag = isUS ? AFFILIATE_TAG_US : AFFILIATE_TAG_IN;
+  a.href = "https://"+host+"/s?k="+encodeURIComponent(a.dataset.q || "christmas gifts")+"&tag="+tag;
+});
 $("hireLine").innerHTML = 'Want a page like this for your shop or business? <a href="https://wa.me/' + MY_WHATSAPP + '?text=' + encodeURIComponent("Hi! I saw WishCard.page and I want a website/page for my business.") + '" target="_blank" rel="noopener">Chat on WhatsApp →</a>';
 
 /* string lights */
