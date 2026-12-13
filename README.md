@@ -40,7 +40,7 @@ Zero budget · No backend · Upload the whole `wishcard` folder to deploy.
 
 ## 💰 Earn (order me karo)
 1. `index.html` me `MY_WHATSAPP` apne number se badlo → har card pe "Chat on WhatsApp" lead line
-2. `AFFILIATE_TAG` apne Amazon tag se badlo → 🎁 gift button commission
+2. ✅ `AFFILIATE_TAG` = `psempirestudi-21` set hai (Amazon Associates live) → 🎁 gift button commission
 3. Traffic aane pe AdSense/Monetag code dono "Ad slot" boxes me lagao
 4. Ready-made template bech sakte ho
 
