@@ -75,6 +75,11 @@
   .linkbox{display:none;margin-top:18px;background:rgba(34,197,94,.13);border:1.5px dashed #4ade80;border-radius:16px;padding:16px}
   .linkbox.show{display:block}
   .linkurl{background:rgba(0,0,0,.45);border-radius:10px;padding:11px;font-size:12.5px;word-break:break-all;color:#bbf7d0;margin:10px 0;line-height:1.5}
+  .shortlink{display:block;width:100%;margin:12px 0 4px;background:rgba(0,0,0,.45);border:1.5px solid rgba(74,222,128,.6);border-radius:12px;padding:12px;color:#bbf7d0;font-size:14px;font-weight:700;word-break:break-all;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .sharebtn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:12px 8px;font-weight:800;font-size:14px;color:#fff;text-decoration:none}
+  .sharebtn:active{transform:scale(.97)}
+  .sharebtn.wa{background:#22c55e}.sharebtn.tg{background:#229ed9}.sharebtn.fb{background:#1877f2}.sharebtn.x{background:#111;border:1px solid rgba(255,255,255,.35)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .copied{color:#4ade80;font-size:13px;font-weight:700;text-align:center;margin-top:9px;min-height:18px}
 
@@ -166,17 +171,24 @@
         <button class="chip" data-preset="short">✨ Short</button>
       </div>
 
-      <label>🎨 Pick a poster design (12)</label>
+      <label>🎨 Pick a poster design (17)</label>
       <div class="themes" id="themes"></div>
 
       <button class="btn btn-main" id="generate">🎁 Generate My Card Link</button>
 
       <div class="linkbox" id="linkbox">
-        <strong>🎉 Your card is ready!</strong>
-        <div class="linkurl" id="linkurl"></div>
-        <div class="row2">
-          <a class="btn btn-wa" id="waShare" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <strong>🎉 Your card is ready — share it!</strong>
+        <button class="shortlink" id="linkurl" type="button">…</button>
+        <div class="hint" id="linkHint" style="text-align:center;color:#bbf7d0">Tap link to copy</div>
+        <div class="sharegrid">
+          <a class="sharebtn wa" id="waShare" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+          <a class="sharebtn tg" id="tgShare" href="#" target="_blank" rel="noopener">✈️ Telegram</a>
+          <a class="sharebtn fb" id="fbShare" href="#" target="_blank" rel="noopener">📘 Facebook</a>
+          <a class="sharebtn x" id="xShare" href="#" target="_blank" rel="noopener">𝕏 Post</a>
+        </div>
+        <div class="row2" style="margin-top:10px">
           <button class="btn btn-ghost" id="copyBtn">📋 Copy Link</button>
+          <button class="btn btn-ghost" id="nativeShare" style="display:none">↗ Share…</button>
         </div>
         <div class="copied" id="copiedMsg"></div>
       </div>
@@ -430,20 +442,52 @@ document.querySelectorAll("[data-preset]").forEach(function(btn){
 $("msg").value = PRESETS.classic; refreshPreview();
 addParallax($("previewCard"), $("pvCam"));
 
+function setShareLinks(u){
+  var text="🎄 I made a Christmas card for you! Tap the gift to open 🎁";
+  $("waShare").href="https://wa.me/?text="+encodeURIComponent(text+"\n"+u);
+  $("tgShare").href="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(text);
+  $("fbShare").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(u);
+  $("xShare").href="https://twitter.com/intent/tweet?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(text);
+}
+function shortenUrl(longUrl){
+  var tries=[
+    function(){ return fetch("https://tinyurl.com/api-create.php?url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); },
+    function(){ return fetch("https://is.gd/create.php?format=simple&url="+encodeURIComponent(longUrl)).then(function(r){return r.text();}); },
+    function(){ return fetch("https://cleanuri.com/api/v1/shorten",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:longUrl})}).then(function(r){return r.json();}).then(function(j){return j.result;}); }
+  ];
+  function attempt(i){
+    if(i>=tries.length) return Promise.resolve(null);
+    var timeout=new Promise(function(_,rej){ setTimeout(rej,6000); });
+    return Promise.race([tries[i](),timeout])
+      .then(function(s){ s=String(s||"").trim(); return /^https?:\/\//.test(s) ? s : attempt(i+1); })
+      .catch(function(){ return attempt(i+1); });
+  }
+  return attempt(0);
+}
 $("generate").addEventListener("click",function(){
   var to=$("toName").value.trim()||"Friend", from=$("fromName").value.trim()||"Your Friend";
   var msg=$("msg").value.trim()||PRESETS.classic;
   var base = location.href.split("?")[0].split("#")[0];
   var url = base + "?to=" + encodeURIComponent(to) + "&from=" + encodeURIComponent(from) + "&msg=" + encodeURIComponent(msg) + "&t=" + state.theme;
-  state.link=url;
-  $("linkurl").textContent=url;
-  var shareMsg = "🎄 Christmas Wishes!\n🎁 Tap the gift to open your card.\n\n" + url;
-$("waShare").href="https://wa.me/?text="+encodeURIComponent(shareMsg);
+  state.link=url; state.gen=(state.gen||0)+1; var myGen=state.gen;
+  $("linkurl").textContent="⏳ Creating short link…";
+  $("linkHint").textContent="Ek second rukiye — chhota link ban raha hai…";
+  setShareLinks(url);
   $("linkbox").classList.add("show");
   $("copiedMsg").textContent="";
   $("linkbox").scrollIntoView({behavior:"smooth",block:"center"});
   confetti();
+  shortenUrl(url).then(function(short){
+    if(myGen!==state.gen) return;
+    if(short){ state.link=short; $("linkurl").textContent=short; $("linkHint").textContent="✅ Short link ready — tap karke copy karo"; setShareLinks(short); }
+    else { $("linkurl").textContent=url; $("linkHint").textContent="Link ready — tap karke copy karo"; }
+  });
 });
+if(navigator.share){ $("nativeShare").style.display="block"; }
+$("nativeShare").addEventListener("click",function(){
+  if(navigator.share){ navigator.share({title:"🎄 Christmas WishCard",text:"🎄 I made a Christmas card for you! Tap the gift to open 🎁",url:state.link}).catch(function(){}); }
+});
+$("linkurl").addEventListener("click",function(){ $("copyBtn").click(); });
 $("copyBtn").addEventListener("click",function(){
   var done=function(){ $("copiedMsg").textContent="✅ Link copied! Paste it in WhatsApp / Instagram bio."; };
   function fallback(){
