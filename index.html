@@ -255,7 +255,8 @@
 "use strict";
 /* ================= CONFIG (edit these) ================= */
 var MY_WHATSAPP = "918829924189";      // WhatsApp number (owner) — "Chat on WhatsApp" lead link
-var AFFILIATE_TAG = "psempirestudi-21"; // Amazon Associates Store ID (live)
+var AFFILIATE_TAG_IN = "psempirestudi-21"; // Amazon.in (India) Associates Store ID
+var AFFILIATE_TAG_US = "psempireusa-20";  // Amazon.com (USA) Associates Store ID
 /* ======================================================== */
 
 var $ = function(id){ return document.getElementById(id); };
@@ -297,8 +298,12 @@ function themeByKey(k){
   return THEMES[0];
 }
 
-/* affiliate + hire-me */
-var giftURL = "https://www.amazon.in/s?k=christmas+gifts&tag=" + AFFILIATE_TAG;
+/* affiliate + hire-me (India/USA auto-detect: US visitors get amazon.com link) */
+var isUS = false;
+try{ var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||""); var lg=(navigator.language||"").toLowerCase(); isUS = /America\//i.test(tz) || lg.indexOf("-us")>-1 || lg==="en-us"; }catch(e){}
+var giftURL = isUS
+  ? "https://www.amazon.com/s?k=christmas+gifts&tag=" + AFFILIATE_TAG_US
+  : "https://www.amazon.in/s?k=christmas+gifts&tag=" + AFFILIATE_TAG_IN;
 $("giftLink").href = giftURL; $("vGiftLink").href = giftURL;
 $("hireLine").innerHTML = 'Want a page like this for your shop or business? <a href="https://wa.me/' + MY_WHATSAPP + '?text=' + encodeURIComponent("Hi! I saw WishCard.page and I want a website/page for my business.") + '" target="_blank" rel="noopener">Chat on WhatsApp →</a>';
 
